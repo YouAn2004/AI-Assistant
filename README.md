@@ -126,3 +126,7 @@ npm run build
 ├── .github/workflows/ci.yml     # GitHub Actions CI (backend + frontend)
 └── docker-compose.yml
 ```
+
+## Licence
+
+This project is licensed under the MIT Licence. See [LICENSE](LICENSE) for details.
