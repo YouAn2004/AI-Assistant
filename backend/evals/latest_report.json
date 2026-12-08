@@ -1,0 +1,563 @@
+{
+  "generated_at": "2026-12-07T15:40:44.395552+00:00",
+  "mode": "offline",
+  "total_cases": 40,
+  "passed_cases": 38,
+  "overall_pass_rate": 0.95,
+  "metrics": {
+    "tool_routing_accuracy": 0.95,
+    "rag_recall_at_3": 1.0,
+    "rag_mrr_at_5": 1.0,
+    "syllabus_extraction_f1": 0.9474,
+    "p50_latency_ms": 0.048,
+    "p95_latency_ms": 0.243
+  },
+  "cases": [
+    {
+      "id": "TR-01",
+      "category": "tool_routing",
+      "prompt": "Show my weekly class schedule",
+      "expected": [
+        "get_schedule"
+      ],
+      "predicted": [
+        "get_schedule"
+      ],
+      "passed": true,
+      "latency_ms": 0.871
+    },
+    {
+      "id": "TR-02",
+      "category": "tool_routing",
+      "prompt": "What lectures do I have this week?",
+      "expected": [
+        "get_schedule"
+      ],
+      "predicted": [
+        "get_assignments",
+        "get_tests",
+        "get_tasks"
+      ],
+      "passed": false,
+      "latency_ms": 0.009
+    },
+    {
+      "id": "TR-03",
+      "category": "tool_routing",
+      "prompt": "Add a task: Review backpropagation derivation",
+      "expected": [
+        "add_task"
+      ],
+      "predicted": [
+        "add_task"
+      ],
+      "passed": true,
+      "latency_ms": 0.107
+    },
+    {
+      "id": "TR-04",
+      "category": "tool_routing",
+      "prompt": "Add task Submit lab report with high priority",
+      "expected": [
+        "add_task"
+      ],
+      "predicted": [
+        "add_task"
+      ],
+      "passed": true,
+      "latency_ms": 0.007
+    },
+    {
+      "id": "TR-05",
+      "category": "tool_routing",
+      "prompt": "Show my current tasks",
+      "expected": [
+        "get_tasks"
+      ],
+      "predicted": [
+        "get_tasks"
+      ],
+      "passed": true,
+      "latency_ms": 0.007
+    },
+    {
+      "id": "TR-06",
+      "category": "tool_routing",
+      "prompt": "What is on my to-do list?",
+      "expected": [
+        "get_tasks"
+      ],
+      "predicted": [
+        "get_tasks"
+      ],
+      "passed": true,
+      "latency_ms": 0.006
+    },
+    {
+      "id": "TR-07",
+      "category": "tool_routing",
+      "prompt": "List all my assignments",
+      "expected": [
+        "get_assignments"
+      ],
+      "predicted": [
+        "get_assignments"
+      ],
+      "passed": true,
+      "latency_ms": 0.006
+    },
+    {
+      "id": "TR-08",
+      "category": "tool_routing",
+      "prompt": "Add an assignment Neural Networks Lab for CS324 due 2026-12-20",
+      "expected": [
+        "add_assignment"
+      ],
+      "predicted": [
+        "add_assignment"
+      ],
+      "passed": true,
+      "latency_ms": 0.006
+    },
+    {
+      "id": "TR-09",
+      "category": "tool_routing",
+      "prompt": "What upcoming tests or exams do I have?",
+      "expected": [
+        "get_tests"
+      ],
+      "predicted": [
+        "get_tests"
+      ],
+      "passed": true,
+      "latency_ms": 0.008
+    },
+    {
+      "id": "TR-10",
+      "category": "tool_routing",
+      "prompt": "Add a midterm for CS310 on 2026-12-18 covering Raft and Paxos",
+      "expected": [
+        "add_test"
+      ],
+      "predicted": [
+        "add_test"
+      ],
+      "passed": true,
+      "latency_ms": 0.007
+    },
+    {
+      "id": "TR-11",
+      "category": "tool_routing",
+      "prompt": "Add a class Algorithms on Tuesday at 10:00 in LT-05",
+      "expected": [
+        "add_schedule_item"
+      ],
+      "predicted": [
+        "add_schedule_item"
+      ],
+      "passed": true,
+      "latency_ms": 0.008
+    },
+    {
+      "id": "TR-12",
+      "category": "tool_routing",
+      "prompt": "Generate a study plan for my upcoming exams",
+      "expected": [
+        "generate_study_plan"
+      ],
+      "predicted": [
+        "generate_study_plan"
+      ],
+      "passed": true,
+      "latency_ms": 0.005
+    },
+    {
+      "id": "TR-13",
+      "category": "tool_routing",
+      "prompt": "Build a revision plan around my classes",
+      "expected": [
+        "generate_study_plan"
+      ],
+      "predicted": [
+        "generate_study_plan"
+      ],
+      "passed": true,
+      "latency_ms": 0.005
+    },
+    {
+      "id": "TR-14",
+      "category": "tool_routing",
+      "prompt": "Give me an overview of my deadlines this week",
+      "expected": [
+        "get_assignments",
+        "get_tests",
+        "get_tasks"
+      ],
+      "predicted": [
+        "get_assignments",
+        "get_tests",
+        "get_tasks"
+      ],
+      "passed": true,
+      "latency_ms": 0.005
+    },
+    {
+      "id": "TR-15",
+      "category": "tool_routing",
+      "prompt": "What do I have coming up?",
+      "expected": [
+        "get_assignments",
+        "get_tests",
+        "get_tasks"
+      ],
+      "predicted": [
+        "get_assignments",
+        "get_tests",
+        "get_tasks"
+      ],
+      "passed": true,
+      "latency_ms": 0.004
+    },
+    {
+      "id": "TR-16",
+      "category": "tool_routing",
+      "prompt": "Why does scaled dot-product attention divide by sqrt(d_k)?",
+      "expected": [
+        "search_course_notes"
+      ],
+      "predicted": [
+        "search_course_notes"
+      ],
+      "passed": true,
+      "latency_ms": 0.008
+    },
+    {
+      "id": "TR-17",
+      "category": "tool_routing",
+      "prompt": "How does Reciprocal Rank Fusion combine BM25 and dense retrieval?",
+      "expected": [
+        "search_course_notes"
+      ],
+      "predicted": [
+        "search_course_notes"
+      ],
+      "passed": true,
+      "latency_ms": 0.008
+    },
+    {
+      "id": "TR-18",
+      "category": "tool_routing",
+      "prompt": "What is the difference between Adam and AdamW weight decay?",
+      "expected": [
+        "search_course_notes"
+      ],
+      "predicted": [
+        "search_course_notes"
+      ],
+      "passed": true,
+      "latency_ms": 0.007
+    },
+    {
+      "id": "TR-19",
+      "category": "tool_routing",
+      "prompt": "Explain bias-variance decomposition and dropout regularisation",
+      "expected": [
+        "search_course_notes"
+      ],
+      "predicted": [
+        "search_course_notes"
+      ],
+      "passed": true,
+      "latency_ms": 0.008
+    },
+    {
+      "id": "TR-20",
+      "category": "tool_routing",
+      "prompt": "When should I use PR-AUC and Recall@k instead of accuracy?",
+      "expected": [
+        "search_course_notes"
+      ],
+      "predicted": [
+        "search_course_notes"
+      ],
+      "passed": true,
+      "latency_ms": 0.007
+    },
+    {
+      "id": "RQ-01",
+      "category": "rag_retrieval",
+      "prompt": "Why divide by sqrt(d_k) in scaled dot-product attention?",
+      "expected": "attention",
+      "predicted": [
+        "attention"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.233
+    },
+    {
+      "id": "RQ-02",
+      "category": "rag_retrieval",
+      "prompt": "How does softmax saturation cause vanishing gradients in attention?",
+      "expected": "attention",
+      "predicted": [
+        "attention"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.146
+    },
+    {
+      "id": "RQ-03",
+      "category": "rag_retrieval",
+      "prompt": "Explain Reciprocal Rank Fusion formula for hybrid BM25 search",
+      "expected": "rrf_bm25",
+      "predicted": [
+        "rrf_bm25",
+        "eval_metrics",
+        "svd"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.139
+    },
+    {
+      "id": "RQ-04",
+      "category": "rag_retrieval",
+      "prompt": "What are standard Okapi BM25 k1 and b parameters?",
+      "expected": "rrf_bm25",
+      "predicted": [
+        "rrf_bm25",
+        "backprop"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.122
+    },
+    {
+      "id": "RQ-05",
+      "category": "rag_retrieval",
+      "prompt": "How does AdamW decouple weight decay from adaptive gradients?",
+      "expected": "adamw",
+      "predicted": [
+        "adamw",
+        "attention"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.112
+    },
+    {
+      "id": "RQ-06",
+      "category": "rag_retrieval",
+      "prompt": "Which optimiser applies L2 shrinkage directly to weights?",
+      "expected": "adamw",
+      "predicted": [
+        "adamw",
+        "regularisation"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.11
+    },
+    {
+      "id": "RQ-07",
+      "category": "rag_retrieval",
+      "prompt": "How do dropout and early stopping reduce overfitting variance?",
+      "expected": "regularisation",
+      "predicted": [
+        "regularisation",
+        "attention"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.105
+    },
+    {
+      "id": "RQ-08",
+      "category": "rag_retrieval",
+      "prompt": "Bias-variance trade-off and regularisation penalties",
+      "expected": "regularisation",
+      "predicted": [
+        "regularisation",
+        "attention"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.101
+    },
+    {
+      "id": "RQ-09",
+      "category": "rag_retrieval",
+      "prompt": "Best metrics for imbalanced classification datasets",
+      "expected": "eval_metrics",
+      "predicted": [
+        "eval_metrics"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.1
+    },
+    {
+      "id": "RQ-10",
+      "category": "rag_retrieval",
+      "prompt": "Difference between Recall@k and Mean Reciprocal Rank MRR",
+      "expected": "eval_metrics",
+      "predicted": [
+        "eval_metrics",
+        "rrf_bm25",
+        "svd"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.102
+    },
+    {
+      "id": "RQ-11",
+      "category": "rag_retrieval",
+      "prompt": "How does Raft handle leader election and log replication?",
+      "expected": "raft",
+      "predicted": [
+        "raft"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.099
+    },
+    {
+      "id": "RQ-12",
+      "category": "rag_retrieval",
+      "prompt": "What role do heartbeat RPCs and monotonic terms play in Raft?",
+      "expected": "raft",
+      "predicted": [
+        "raft"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.098
+    },
+    {
+      "id": "RQ-13",
+      "category": "rag_retrieval",
+      "prompt": "How is SVD used for low-rank matrix approximation and PCA?",
+      "expected": "svd",
+      "predicted": [
+        "svd",
+        "eval_metrics",
+        "rrf_bm25"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.099
+    },
+    {
+      "id": "RQ-14",
+      "category": "rag_retrieval",
+      "prompt": "Matrix factorisation into U Sigma V^T pseudoinverse",
+      "expected": "svd",
+      "predicted": [
+        "svd"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.106
+    },
+    {
+      "id": "RQ-15",
+      "category": "rag_retrieval",
+      "prompt": "How does reverse-mode automatic differentiation compute partial derivatives?",
+      "expected": "backprop",
+      "predicted": [
+        "backprop"
+      ],
+      "passed": true,
+      "mrr": 1.0,
+      "latency_ms": 0.1
+    },
+    {
+      "id": "SY-01",
+      "category": "syllabus_extraction",
+      "prompt": "CS324 Machine Learning",
+      "expected": {
+        "schedule": 2,
+        "assignments": 1,
+        "tests": 1
+      },
+      "predicted": {
+        "schedule": 2,
+        "assignments": 1,
+        "tests": 1
+      },
+      "passed": true,
+      "latency_ms": 0.434
+    },
+    {
+      "id": "SY-02",
+      "category": "syllabus_extraction",
+      "prompt": "CS310 Distributed Systems",
+      "expected": {
+        "schedule": 1,
+        "assignments": 2,
+        "tests": 1
+      },
+      "predicted": {
+        "schedule": 1,
+        "assignments": 2,
+        "tests": 1
+      },
+      "passed": true,
+      "latency_ms": 0.067
+    },
+    {
+      "id": "SY-03",
+      "category": "syllabus_extraction",
+      "prompt": "MATH240 Linear Algebra",
+      "expected": {
+        "schedule": 1,
+        "assignments": 1,
+        "tests": 2
+      },
+      "predicted": {
+        "schedule": 1,
+        "assignments": 1,
+        "tests": 2
+      },
+      "passed": true,
+      "latency_ms": 0.05
+    },
+    {
+      "id": "SY-04",
+      "category": "syllabus_extraction",
+      "prompt": "CS412 Natural Language Processing",
+      "expected": {
+        "schedule": 1,
+        "assignments": 2,
+        "tests": 0
+      },
+      "predicted": {
+        "schedule": 1,
+        "assignments": 1,
+        "tests": 1
+      },
+      "passed": false,
+      "latency_ms": 0.041
+    },
+    {
+      "id": "SY-05",
+      "category": "syllabus_extraction",
+      "prompt": "STAT210 Probability",
+      "expected": {
+        "schedule": 2,
+        "assignments": 1,
+        "tests": 1
+      },
+      "predicted": {
+        "schedule": 2,
+        "assignments": 1,
+        "tests": 1
+      },
+      "passed": true,
+      "latency_ms": 0.045
+    }
+  ]
+}

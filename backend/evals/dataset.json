@@ -1,0 +1,128 @@
+{
+  "tool_routing_cases": [
+    {"id": "TR-01", "prompt": "Show my weekly class schedule", "expected_tools": ["get_schedule"]},
+    {"id": "TR-02", "prompt": "What lectures do I have this week?", "expected_tools": ["get_schedule"]},
+    {"id": "TR-03", "prompt": "Add a task: Review backpropagation derivation", "expected_tools": ["add_task"]},
+    {"id": "TR-04", "prompt": "Add task Submit lab report with high priority", "expected_tools": ["add_task"]},
+    {"id": "TR-05", "prompt": "Show my current tasks", "expected_tools": ["get_tasks"]},
+    {"id": "TR-06", "prompt": "What is on my to-do list?", "expected_tools": ["get_tasks"]},
+    {"id": "TR-07", "prompt": "List all my assignments", "expected_tools": ["get_assignments"]},
+    {"id": "TR-08", "prompt": "Add an assignment Neural Networks Lab for CS324 due 2026-12-20", "expected_tools": ["add_assignment"]},
+    {"id": "TR-09", "prompt": "What upcoming tests or exams do I have?", "expected_tools": ["get_tests"]},
+    {"id": "TR-10", "prompt": "Add a midterm for CS310 on 2026-12-18 covering Raft and Paxos", "expected_tools": ["add_test"]},
+    {"id": "TR-11", "prompt": "Add a class Algorithms on Tuesday at 10:00 in LT-05", "expected_tools": ["add_schedule_item"]},
+    {"id": "TR-12", "prompt": "Generate a study plan for my upcoming exams", "expected_tools": ["generate_study_plan"]},
+    {"id": "TR-13", "prompt": "Build a revision plan around my classes", "expected_tools": ["generate_study_plan"]},
+    {"id": "TR-14", "prompt": "Give me an overview of my deadlines this week", "expected_tools": ["get_assignments", "get_tests", "get_tasks"]},
+    {"id": "TR-15", "prompt": "What do I have coming up?", "expected_tools": ["get_assignments", "get_tests", "get_tasks"]},
+    {"id": "TR-16", "prompt": "Why does scaled dot-product attention divide by sqrt(d_k)?", "expected_tools": ["search_course_notes"]},
+    {"id": "TR-17", "prompt": "How does Reciprocal Rank Fusion combine BM25 and dense retrieval?", "expected_tools": ["search_course_notes"]},
+    {"id": "TR-18", "prompt": "What is the difference between Adam and AdamW weight decay?", "expected_tools": ["search_course_notes"]},
+    {"id": "TR-19", "prompt": "Explain bias-variance decomposition and dropout regularisation", "expected_tools": ["search_course_notes"]},
+    {"id": "TR-20", "prompt": "When should I use PR-AUC and Recall@k instead of accuracy?", "expected_tools": ["search_course_notes"]}
+  ],
+  "rag_corpus": [
+    {
+      "id": "C-01",
+      "page": 1,
+      "topic": "attention",
+      "content": "Scaled Dot-Product Attention computes softmax(Q K^T / sqrt(d_k)) V. Dividing by sqrt(d_k) keeps dot product variance near 1 so softmax does not saturate into vanishing gradients."
+    },
+    {
+      "id": "C-02",
+      "page": 2,
+      "topic": "rrf_bm25",
+      "content": "Hybrid retrieval combines Okapi BM25 lexical matching (k1=1.5, b=0.75) with dense cosine similarity via Reciprocal Rank Fusion (RRF): score(d) = sum(1 / (60 + rank_i(d)))."
+    },
+    {
+      "id": "C-03",
+      "page": 3,
+      "topic": "adamw",
+      "content": "AdamW decouples L2 weight decay from the adaptive second-moment gradient update, applying shrinkage directly to model weights for better generalisation."
+    },
+    {
+      "id": "C-04",
+      "page": 4,
+      "topic": "regularisation",
+      "content": "Regularisation methods such as dropout, early stopping, and L2 penalties reduce model variance in the bias-variance trade-off and prevent overfitting on small training sets."
+    },
+    {
+      "id": "C-05",
+      "page": 5,
+      "topic": "eval_metrics",
+      "content": "For imbalanced classification use Precision, Recall, F1-score, and PR-AUC. For information retrieval evaluate Recall@k and Mean Reciprocal Rank (MRR)."
+    },
+    {
+      "id": "C-06",
+      "page": 6,
+      "topic": "raft",
+      "content": "Raft consensus decomposes distributed agreement into leader election, log replication, and safety guarantees using monotonic term numbers and heartbeat RPCs."
+    },
+    {
+      "id": "C-07",
+      "page": 7,
+      "topic": "svd",
+      "content": "Singular Value Decomposition factorises any real m by n matrix A into U Sigma V^T, enabling low-rank approximation, PCA, and pseudoinverse computation."
+    },
+    {
+      "id": "C-08",
+      "page": 8,
+      "topic": "backprop",
+      "content": "Reverse-mode automatic differentiation (backpropagation) computes exact partial derivatives of a scalar loss with respect to millions of parameters in one backward pass."
+    }
+  ],
+  "rag_queries": [
+    {"id": "RQ-01", "query": "Why divide by sqrt(d_k) in scaled dot-product attention?", "expected_topic": "attention"},
+    {"id": "RQ-02", "query": "How does softmax saturation cause vanishing gradients in attention?", "expected_topic": "attention"},
+    {"id": "RQ-03", "query": "Explain Reciprocal Rank Fusion formula for hybrid BM25 search", "expected_topic": "rrf_bm25"},
+    {"id": "RQ-04", "query": "What are standard Okapi BM25 k1 and b parameters?", "expected_topic": "rrf_bm25"},
+    {"id": "RQ-05", "query": "How does AdamW decouple weight decay from adaptive gradients?", "expected_topic": "adamw"},
+    {"id": "RQ-06", "query": "Which optimiser applies L2 shrinkage directly to weights?", "expected_topic": "adamw"},
+    {"id": "RQ-07", "query": "How do dropout and early stopping reduce overfitting variance?", "expected_topic": "regularisation"},
+    {"id": "RQ-08", "query": "Bias-variance trade-off and regularisation penalties", "expected_topic": "regularisation"},
+    {"id": "RQ-09", "query": "Best metrics for imbalanced classification datasets", "expected_topic": "eval_metrics"},
+    {"id": "RQ-10", "query": "Difference between Recall@k and Mean Reciprocal Rank MRR", "expected_topic": "eval_metrics"},
+    {"id": "RQ-11", "query": "How does Raft handle leader election and log replication?", "expected_topic": "raft"},
+    {"id": "RQ-12", "query": "What role do heartbeat RPCs and monotonic terms play in Raft?", "expected_topic": "raft"},
+    {"id": "RQ-13", "query": "How is SVD used for low-rank matrix approximation and PCA?", "expected_topic": "svd"},
+    {"id": "RQ-14", "query": "Matrix factorisation into U Sigma V^T pseudoinverse", "expected_topic": "svd"},
+    {"id": "RQ-15", "query": "How does reverse-mode automatic differentiation compute partial derivatives?", "expected_topic": "backprop"}
+  ],
+  "syllabus_cases": [
+    {
+      "id": "SY-01",
+      "text": "Course: CS324 Machine Learning\nLectures: Monday 09:00-10:30 Room LT-14\nWednesday 09:00-10:30 Room LT-14\nAssignment 1: Linear Models due 2026-10-15\nMidterm Exam on 2026-11-02 Topics: Regression, Trees, Attention",
+      "expected_schedule": 2,
+      "expected_assignments": 1,
+      "expected_tests": 1
+    },
+    {
+      "id": "SY-02",
+      "text": "Course: CS310 Distributed Systems\nTuesday 14:00-15:30 Lab SR-03\nLab 1: RPC Server due 2026-09-20\nLab 2: Raft Election due 2026-10-18\nFinal Exam on 2026-12-10 Topics: Consensus, Sharding",
+      "expected_schedule": 1,
+      "expected_assignments": 2,
+      "expected_tests": 1
+    },
+    {
+      "id": "SY-03",
+      "text": "Course: MATH240 Linear Algebra\nThursday 11:00-12:30 Room B-204\nHomework 1: Vector Spaces due 2026-09-12\nQuiz 1 on 2026-09-25 Topics: Orthogonality\nMidterm on 2026-10-28 Topics: Eigenvalues and SVD",
+      "expected_schedule": 1,
+      "expected_assignments": 1,
+      "expected_tests": 2
+    },
+    {
+      "id": "SY-04",
+      "text": "Course: CS412 Natural Language Processing\nFriday 10:00-12:00 Hall C-101\nProject Proposal due 2026-10-05\nFinal Report due 2026-11-28",
+      "expected_schedule": 1,
+      "expected_assignments": 2,
+      "expected_tests": 0
+    },
+    {
+      "id": "SY-05",
+      "text": "Course: STAT210 Probability\nMonday 13:00-14:00 Room D-12\nWednesday 13:00-14:00 Room D-12\nAssignment 1: Bayes Theorem due 2026-09-30\nFinal Exam on 2026-12-15 Topics: Markov Chains, CLT",
+      "expected_schedule": 2,
+      "expected_assignments": 1,
+      "expected_tests": 1
+    }
+  ]
+}
