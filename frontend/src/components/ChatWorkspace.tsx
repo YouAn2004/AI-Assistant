@@ -2,15 +2,16 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowUp,
   BookOpen,
   Calendar,
   FileText,
   GraduationCap,
   Plus,
-  Send,
   Trash2,
 } from "lucide-react";
 import { api, streamChatMessage } from "@/lib/api";
+import { daysUntil, formatCountdown, formatDate } from "@/lib/format";
 import type {
   ChatMessage,
   ChatSession,
@@ -18,6 +19,7 @@ import type {
   DashboardSummary,
   ToolCallTrace,
 } from "@/lib/types";
+import { MessageContent } from "./MessageContent";
 import { TraceInspector } from "./TraceInspector";
 
 const QUICK_PROMPTS = [
@@ -89,7 +91,7 @@ export function ChatWorkspace() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, liveDraft]);
 
-  async function handleNewChat() {
+  function handleNewChat() {
     setActiveSessionId(null);
     setMessages([]);
     setSelectedCitation(null);
@@ -127,9 +129,7 @@ export function ChatWorkspace() {
 
     const resolvedId = await streamChatMessage(activeSessionId, trimmed, {
       onToolCall: (data) => {
-        setLiveDraft((prev) =>
-          prev ? { ...prev, activeTool: data.tool } : prev,
-        );
+        setLiveDraft((prev) => (prev ? { ...prev, activeTool: data.tool } : prev));
       },
       onToolResult: (trace) => {
         setLiveDraft((prev) =>
@@ -166,16 +166,27 @@ export function ChatWorkspace() {
     void sendPrompt(input);
   }
 
+  const nextTestCountdown =
+    summary?.next_test && summary.today
+      ? formatCountdown(daysUntil(summary.next_test.date, summary.today))
+      : "";
+
+  const nextAssignmentCountdown =
+    summary?.next_assignment && summary.today
+      ? formatCountdown(daysUntil(summary.next_assignment.due_date, summary.today))
+      : "";
+
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_296px]">
-      <section className="flex min-h-[76vh] flex-col rounded-lg border border-[#E5E3DC] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E3DC] px-5 py-3.5">
-          <div>
-            <h1 className="text-base font-semibold text-[#18181B]">Academic assistant</h1>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_308px]">
+      <section className="flex min-h-[78vh] flex-col rounded-xl border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E3DC] px-6 py-4">
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold text-[#18181B]">Assistant</h1>
             <p className="text-xs text-[#71717A]">
-              Multi-turn tool calling with hybrid note retrieval and execution traces
+              Tool-calling study assistant with hybrid note retrieval
             </p>
           </div>
+
           <div className="flex items-center gap-2">
             {sessions.length > 0 && (
               <select
@@ -183,14 +194,14 @@ export function ChatWorkspace() {
                 value={activeSessionId || ""}
                 onChange={(e) => {
                   if (e.target.value) void loadSession(e.target.value);
-                  else void handleNewChat();
+                  else handleNewChat();
                 }}
-                className="h-8 max-w-[200px] rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 text-xs text-[#18181B]"
+                className="h-9 w-[200px] truncate rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-xs text-[#18181B] transition-colors duration-150 hover:border-[#D4D0C7]"
               >
                 <option value="">New conversation</option>
                 {sessions.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.title}
+                    {s.title.length > 36 ? `${s.title.slice(0, 36)}...` : s.title}
                   </option>
                 ))}
               </select>
@@ -198,46 +209,46 @@ export function ChatWorkspace() {
             <button
               type="button"
               onClick={handleNewChat}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E3DC] bg-white px-2.5 text-xs font-medium text-[#18181B] hover:bg-[#F3F2EE]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E6E3DC] bg-white px-3 text-xs font-medium text-[#18181B] transition-colors duration-150 hover:bg-[#F2F0EA] active:scale-[0.98]"
             >
-              <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <Plus className="h-3.5 w-3.5 text-[#52525B]" strokeWidth={1.5} />
               New chat
             </button>
             {activeSessionId && (
               <button
                 type="button"
                 onClick={() => void handleDeleteSession(activeSessionId)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E5E3DC] text-[#71717A] hover:bg-[#F3F2EE] hover:text-[#B91C1C]"
-                aria-label="Delete session"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E6E3DC] text-[#71717A] transition-colors duration-150 hover:bg-[#F2F0EA] hover:text-[#B91C1C]"
+                aria-label="Delete conversation"
               >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Trash2 className="h-4 w-4" strokeWidth={1.5} />
               </button>
             )}
           </div>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
+        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
           {error && (
-            <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]">
+            <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#B91C1C]">
               {error}
             </div>
           )}
 
           {messages.length === 0 && !liveDraft && (
-            <div className="py-6">
-              <p className="text-sm font-medium text-[#18181B]">
-                Ask about your schedule, deadlines, study plan, or indexed lecture notes
+            <div className="max-w-xl py-8">
+              <h2 className="text-base font-medium text-[#18181B]">
+                Ask about your timetable, deadlines, or lecture notes
+              </h2>
+              <p className="mt-1.5 text-sm text-[#52525B]">
+                Every reply records its tool calls, source citations, and latency inside the trace panel.
               </p>
-              <p className="mt-1 text-xs text-[#71717A]">
-                Every response records its tool calls, retrieval citations, and latency in the trace panel.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap gap-2">
                 {QUICK_PROMPTS.map((q) => (
                   <button
                     key={q}
                     type="button"
                     onClick={() => void sendPrompt(q)}
-                    className="rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-1.5 text-left text-xs text-[#52525B] transition-colors hover:border-[#1D4ED8] hover:text-[#18181B]"
+                    className="rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 py-2 text-left text-xs text-[#52525B] transition-colors duration-150 hover:border-[#1D4ED8] hover:bg-white hover:text-[#18181B]"
                   >
                     {q}
                   </button>
@@ -251,63 +262,67 @@ export function ChatWorkspace() {
               key={msg.id}
               className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
             >
-              <div
-                className={`max-w-[85%] rounded-lg px-4 py-3 text-sm leading-relaxed ${
-                  msg.role === "user"
-                    ? "bg-[#1D4ED8] text-white"
-                    : "border border-[#E5E3DC] bg-[#FAF9F6] text-[#18181B]"
-                }`}
-              >
-                <div className="whitespace-pre-wrap">{msg.content}</div>
+              {msg.role === "user" ? (
+                <div className="max-w-[78%] rounded-xl rounded-br-sm bg-[#18181B] px-4 py-2.5 text-sm leading-relaxed text-white">
+                  {msg.content}
+                </div>
+              ) : (
+                <div className="w-full max-w-[88%] rounded-xl border border-[#E6E3DC] bg-[#F7F6F2]/70 p-4">
+                  <MessageContent content={msg.content} />
 
-                {msg.citations && msg.citations.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#E5E3DC] pt-2.5">
-                    {msg.citations.map((cit, i) => (
-                      <button
-                        key={`${cit.document_id}-${cit.page_number}-${i}`}
-                        type="button"
-                        onClick={() => setSelectedCitation(cit)}
-                        className="inline-flex items-center gap-1 rounded border border-[#E5E3DC] bg-white px-2 py-0.5 font-mono text-[11px] text-[#1D4ED8] hover:border-[#1D4ED8]"
-                      >
-                        <BookOpen className="h-3 w-3" strokeWidth={1.5} />
-                        {cit.document_title} · p.{cit.page_number}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                  {msg.citations && msg.citations.length > 0 && (
+                    <div className="mt-3.5 flex flex-wrap gap-2 border-t border-[#E6E3DC] pt-3">
+                      {msg.citations.map((cit, i) => (
+                        <button
+                          key={`${cit.document_id}-${cit.page_number}-${i}`}
+                          type="button"
+                          onClick={() => setSelectedCitation(cit)}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E3DC] bg-white px-2.5 py-1 text-xs font-medium tabular-nums text-[#1D4ED8] transition-colors duration-150 hover:border-[#1D4ED8]"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <span>
+                            {cit.document_title} · p.{cit.page_number}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
-                {msg.trace && (
-                  <TraceInspector
-                    toolCalls={msg.trace.tool_calls}
-                    latencyMs={msg.trace.total_latency_ms}
-                    promptTokens={msg.trace.prompt_tokens}
-                    completionTokens={msg.trace.completion_tokens}
-                    mode={msg.trace.mode}
-                  />
-                )}
-              </div>
+                  {msg.trace && (
+                    <TraceInspector
+                      toolCalls={msg.trace.tool_calls}
+                      latencyMs={msg.trace.total_latency_ms}
+                      promptTokens={msg.trace.prompt_tokens}
+                      completionTokens={msg.trace.completion_tokens}
+                      mode={msg.trace.mode}
+                    />
+                  )}
+                </div>
+              )}
             </div>
           ))}
 
           {liveDraft && (
             <div className="flex flex-col items-start">
-              <div className="w-full max-w-[85%] rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-4 py-3 text-sm leading-relaxed text-[#18181B]">
+              <div className="w-full max-w-[88%] rounded-xl border border-[#E6E3DC] bg-[#F7F6F2]/70 p-4">
                 {liveDraft.activeTool && (
-                  <div className="mb-2 font-mono text-xs text-[#1D4ED8]">
-                    Running tool: {liveDraft.activeTool}
+                  <div className="mb-2 text-xs font-medium text-[#1D4ED8]">
+                    Running {liveDraft.activeTool}...
                   </div>
                 )}
-                <div className="whitespace-pre-wrap">
-                  {liveDraft.content || "Processing request..."}
-                </div>
+                {liveDraft.content ? (
+                  <MessageContent content={liveDraft.content} />
+                ) : (
+                  <p className="text-sm text-[#71717A]">Thinking...</p>
+                )}
                 {liveDraft.citations.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#E5E3DC] pt-2.5">
+                  <div className="mt-3.5 flex flex-wrap gap-2 border-t border-[#E6E3DC] pt-3">
                     {liveDraft.citations.map((cit, i) => (
                       <span
                         key={`${cit.document_id}-${i}`}
-                        className="inline-flex items-center gap-1 rounded border border-[#E5E3DC] bg-white px-2 py-0.5 font-mono text-[11px] text-[#1D4ED8]"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E3DC] bg-white px-2.5 py-1 text-xs font-medium tabular-nums text-[#1D4ED8]"
                       >
-                        <BookOpen className="h-3 w-3" strokeWidth={1.5} />
+                        <BookOpen className="h-3.5 w-3.5" strokeWidth={1.5} />
                         {cit.document_title} · p.{cit.page_number}
                       </span>
                     ))}
@@ -321,22 +336,22 @@ export function ChatWorkspace() {
           <div ref={bottomRef} />
         </div>
 
-        <form onSubmit={handleSubmit} className="border-t border-[#E5E3DC] p-3.5">
+        <form onSubmit={handleSubmit} className="border-t border-[#E6E3DC] p-4">
           <div className="flex items-center gap-2">
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={streaming}
-              placeholder="Ask about deadlines, add a task, or query your course notes"
-              className="h-10 flex-1 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3.5 text-sm text-[#18181B] placeholder:text-[#71717A] focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
+              placeholder="Ask about deadlines, add a task, or query your notes"
+              className="h-10 flex-1 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3.5 text-sm text-[#18181B] placeholder:text-[#71717A] transition-colors duration-150 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
               disabled={streaming || !input.trim()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-md bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#18181B] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#27272A] active:scale-[0.98] disabled:opacity-40"
             >
-              <Send className="h-4 w-4" strokeWidth={1.5} />
+              <ArrowUp className="h-4 w-4" strokeWidth={1.5} />
               Send
             </button>
           </div>
@@ -344,80 +359,98 @@ export function ChatWorkspace() {
       </section>
 
       <aside className="space-y-4">
-        <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
-          <div className="flex items-center justify-between">
+        <div className="rounded-xl border border-[#E6E3DC] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="flex items-baseline justify-between">
             <h2 className="text-sm font-semibold text-[#18181B]">This week</h2>
-            <span className="font-mono text-xs text-[#71717A]">{summary?.today || ""}</span>
+            <span className="text-xs tabular-nums text-[#71717A]">
+              {summary?.today ? formatDate(summary.today) : ""}
+            </span>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
-            <div className="rounded-md bg-[#FAF9F6] p-2.5">
+          <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-[#E6E3DC] py-4">
+            <div>
               <div className="text-xs text-[#71717A]">Active tasks</div>
-              <div className="mt-0.5 font-mono text-lg font-medium text-[#18181B]">
+              <div className="mt-1 text-2xl font-medium tabular-nums text-[#18181B]">
                 {summary?.counts.active_tasks ?? 0}
               </div>
             </div>
-            <div className="rounded-md bg-[#FAF9F6] p-2.5">
+            <div>
               <div className="text-xs text-[#71717A]">Open assignments</div>
-              <div className="mt-0.5 font-mono text-lg font-medium text-[#18181B]">
+              <div className="mt-1 text-2xl font-medium tabular-nums text-[#18181B]">
                 {summary?.counts.open_assignments ?? 0}
               </div>
             </div>
-            <div className="rounded-md bg-[#FAF9F6] p-2.5">
+            <div>
               <div className="text-xs text-[#71717A]">Upcoming tests</div>
-              <div className="mt-0.5 font-mono text-lg font-medium text-[#18181B]">
+              <div className="mt-1 text-2xl font-medium tabular-nums text-[#18181B]">
                 {summary?.counts.upcoming_tests ?? 0}
               </div>
             </div>
-            <div className="rounded-md bg-[#FAF9F6] p-2.5">
+            <div>
               <div className="text-xs text-[#71717A]">Indexed notes</div>
-              <div className="mt-0.5 font-mono text-lg font-medium text-[#18181B]">
+              <div className="mt-1 text-2xl font-medium tabular-nums text-[#18181B]">
                 {summary?.counts.documents ?? 0}
               </div>
             </div>
           </div>
 
-          <div className="mt-4 space-y-3 border-t border-[#E5E3DC] pt-3.5 text-xs">
-            <div className="flex items-start gap-2">
-              <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#71717A]" strokeWidth={1.5} />
-              <div>
+          <div className="mt-4 space-y-4 text-xs">
+            <div className="flex items-start gap-2.5">
+              <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[#71717A]" strokeWidth={1.5} />
+              <div className="min-w-0">
                 <div className="font-medium text-[#18181B]">
-                  Today ({summary?.weekday || "Schedule"})
+                  Today · {summary?.weekday || "Schedule"}
                 </div>
                 {summary && summary.todays_classes.length > 0 ? (
                   <ul className="mt-1 space-y-1 text-[#52525B]">
                     {summary.todays_classes.map((c) => (
-                      <li key={c.id}>
-                        <span className="font-mono">{c.start_time}</span> {c.subject}
+                      <li key={c.id} className="tabular-nums">
+                        <span className="font-medium text-[#18181B]">{c.start_time}</span>{" "}
+                        {c.subject}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-0.5 text-[#71717A]">No classes scheduled today</p>
+                  <p className="mt-0.5 text-[#71717A]">No classes scheduled</p>
                 )}
               </div>
             </div>
 
             {summary?.next_assignment && (
-              <div className="flex items-start gap-2">
-                <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#71717A]" strokeWidth={1.5} />
-                <div>
-                  <div className="font-medium text-[#18181B]">Next assignment</div>
+              <div className="flex items-start gap-2.5">
+                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#71717A]" strokeWidth={1.5} />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-[#18181B]">Next assignment</span>
+                    {nextAssignmentCountdown && (
+                      <span className="tabular-nums text-[#1D4ED8]">{nextAssignmentCountdown}</span>
+                    )}
+                  </div>
                   <p className="mt-0.5 text-[#52525B]">{summary.next_assignment.title}</p>
-                  <p className="font-mono text-[11px] text-[#71717A]">
-                    Due {summary.next_assignment.due_date}
+                  <p className="mt-0.5 tabular-nums text-[#71717A]">
+                    Due {formatDate(summary.next_assignment.due_date)}
                   </p>
                 </div>
               </div>
             )}
 
             {summary?.next_test && (
-              <div className="flex items-start gap-2">
-                <GraduationCap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#71717A]" strokeWidth={1.5} />
-                <div>
-                  <div className="font-medium text-[#18181B]">Next test</div>
+              <div className="flex items-start gap-2.5">
+                <GraduationCap
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#71717A]"
+                  strokeWidth={1.5}
+                />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-[#18181B]">Next test</span>
+                    {nextTestCountdown && (
+                      <span className="tabular-nums text-[#1D4ED8]">{nextTestCountdown}</span>
+                    )}
+                  </div>
                   <p className="mt-0.5 text-[#52525B]">{summary.next_test.subject}</p>
-                  <p className="font-mono text-[11px] text-[#71717A]">{summary.next_test.date}</p>
+                  <p className="mt-0.5 tabular-nums text-[#71717A]">
+                    {formatDate(summary.next_test.date)}
+                  </p>
                 </div>
               </div>
             )}
@@ -425,7 +458,7 @@ export function ChatWorkspace() {
         </div>
 
         {selectedCitation && (
-          <div className="rounded-lg border border-[#1D4ED8]/30 bg-white p-4">
+          <div className="rounded-xl border border-[#1D4ED8]/25 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-semibold text-[#18181B]">Source excerpt</h3>
               <button
@@ -436,7 +469,7 @@ export function ChatWorkspace() {
                 Close
               </button>
             </div>
-            <p className="mt-1 font-mono text-[11px] text-[#1D4ED8]">
+            <p className="mt-1 text-xs font-medium tabular-nums text-[#1D4ED8]">
               {selectedCitation.document_title} · p.{selectedCitation.page_number}
             </p>
             <p className="mt-2 text-xs leading-relaxed text-[#52525B]">

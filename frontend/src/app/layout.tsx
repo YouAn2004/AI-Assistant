@@ -28,11 +28,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-[#FAF9F6] text-[#18181B]">
+      <body className="min-h-screen bg-[#F7F6F2] text-[#18181B]">
         <div className="flex min-h-screen flex-col md:flex-row">
           <Sidebar />
-          <main className="flex-1 min-w-0 px-5 py-6 md:px-8 md:py-7">
-            <div className="mx-auto max-w-6xl">{children}</div>
+          <main className="flex-1 min-w-0 px-6 py-6 md:px-10 md:py-8">
+            <div className="mx-auto max-w-[1320px]">{children}</div>
           </main>
         </div>
       </body>

@@ -1,21 +1,14 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { daysUntil, formatCountdown, formatDate, getDayMonth } from "@/lib/format";
 import type { TestItem } from "@/lib/types";
-
-function daysUntil(isoDate: string, todayIso: string): number | null {
-  if (!todayIso) return null;
-  const [ty, tm, td] = todayIso.split("-").map(Number);
-  const todayUtc = Date.UTC(ty, tm - 1, td);
-  const [y, m, d] = isoDate.split("-").map(Number);
-  const targetUtc = Date.UTC(y, m - 1, d);
-  return Math.round((targetUtc - todayUtc) / (1000 * 60 * 60 * 24));
-}
 
 export default function TestsPage() {
   const [items, setItems] = useState<TestItem[]>([]);
+  const [showForm, setShowForm] = useState(false);
   const [subject, setSubject] = useState("");
   const [date, setDate] = useState("");
   const [topics, setTopics] = useState("");
@@ -45,6 +38,7 @@ export default function TestsPage() {
     setSubject("");
     setDate("");
     setTopics("");
+    setShowForm(false);
     await load();
   }
 
@@ -53,91 +47,156 @@ export default function TestsPage() {
     await load();
   }
 
+  const upcomingCount = today
+    ? items.filter((t) => (daysUntil(t.date, today) ?? 0) >= 0).length
+    : items.length;
+  const nextDelta =
+    today && items.length > 0
+      ? daysUntil(
+          items.find((t) => (daysUntil(t.date, today) ?? -1) >= 0)?.date || items[0].date,
+          today,
+        )
+      : null;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#18181B]">Upcoming tests</h1>
-        <p className="mt-0.5 text-sm text-[#52525B]">
-          Exam dates and revision topics used by the conflict-aware study planner
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-medium text-[#18181B]">Tests</h1>
+          <p className="mt-1 text-sm tabular-nums text-[#52525B]">
+            {upcomingCount} upcoming
+            {nextDelta !== null && nextDelta >= 0 ? ` · Next ${formatCountdown(nextDelta).toLowerCase()}` : ""}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowForm((prev) => !prev)}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#18181B] px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#27272A] active:scale-[0.98]"
+        >
+          {showForm ? (
+            <>
+              <X className="h-4 w-4" strokeWidth={1.5} />
+              Cancel
+            </>
+          ) : (
+            <>
+              <Plus className="h-4 w-4" strokeWidth={1.5} />
+              Add test
+            </>
+          )}
+        </button>
       </div>
 
-      <form
-        onSubmit={handleAdd}
-        className="grid grid-cols-1 gap-3 rounded-lg border border-[#E5E3DC] bg-white p-4 sm:grid-cols-[200px_150px_1fr_110px]"
-      >
-        <input
-          type="text"
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          placeholder="Course / subject"
-          required
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 text-xs text-[#18181B]"
-        />
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          required
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 font-mono text-xs text-[#18181B]"
-        />
-        <input
-          type="text"
-          value={topics}
-          onChange={(e) => setTopics(e.target.value)}
-          placeholder="Topics (e.g. Attention, BM25, Regularisation)"
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 text-xs text-[#18181B]"
-        />
-        <button
-          type="submit"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#1D4ED8] px-3 text-xs font-medium text-white hover:bg-[#1E40AF]"
+      {showForm && (
+        <form
+          onSubmit={handleAdd}
+          className="grid grid-cols-1 gap-3 rounded-xl border border-[#E6E3DC] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:grid-cols-[200px_160px_1fr_auto]"
         >
-          <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
-          Add test
-        </button>
-      </form>
+          <input
+            type="text"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="Course or subject"
+            required
+            className="h-10 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-sm text-[#18181B] placeholder:text-[#71717A] focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
+          />
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            required
+            className="h-10 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-sm tabular-nums text-[#18181B] focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
+          />
+          <input
+            type="text"
+            value={topics}
+            onChange={(e) => setTopics(e.target.value)}
+            placeholder="Topics separated by commas (optional)"
+            className="h-10 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-sm text-[#18181B] placeholder:text-[#71717A] focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="h-10 rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#1E40AF] active:scale-[0.98]"
+          >
+            Save
+          </button>
+        </form>
+      )}
 
       <div className="space-y-3">
         {items.length === 0 ? (
-          <p className="text-sm text-[#71717A]">No upcoming tests scheduled.</p>
+          <div className="rounded-xl border border-[#E6E3DC] bg-white p-8 text-sm text-[#71717A]">
+            No tests scheduled yet.
+          </div>
         ) : (
           items.map((t) => {
             const delta = daysUntil(t.date, today);
-            const badge =
-              delta === null
-                ? t.date
-                : delta < 0
-                  ? "Past"
-                  : delta === 0
-                    ? "Today"
-                    : delta === 1
-                      ? "Tomorrow"
-                      : `In ${delta} days`;
+            const countdown = formatCountdown(delta);
+            const { day, month } = getDayMonth(t.date);
+            const topicList = t.topics
+              ? t.topics
+                  .split(",")
+                  .map((item) => item.trim())
+                  .filter(Boolean)
+              : [];
+            const isSoon = delta !== null && delta >= 0 && delta <= 7;
+
             return (
               <div
                 key={t.id}
-                className="flex items-start justify-between gap-4 rounded-lg border border-[#E5E3DC] bg-white p-4"
+                className="group flex items-start justify-between gap-4 rounded-xl border border-[#E6E3DC] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-150 hover:border-[#D4D0C7]"
               >
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <h2 className="text-sm font-semibold text-[#18181B]">{t.subject}</h2>
-                    <span className="rounded bg-[#EFF6FF] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1D4ED8]">
-                      {badge}
+                <div className="flex items-start gap-4 min-w-0">
+                  <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
+                    <span className="text-base font-semibold leading-none tabular-nums text-[#18181B]">
+                      {day}
+                    </span>
+                    <span className="mt-1 text-[11px] font-medium leading-none text-[#71717A]">
+                      {month}
                     </span>
                   </div>
-                  <div className="mt-1 font-mono text-xs text-[#71717A]">{t.date}</div>
-                  {t.topics && (
-                    <p className="mt-2 text-xs text-[#52525B]">Topics: {t.topics}</p>
-                  )}
+
+                  <div className="min-w-0">
+                    <h2 className="text-[15px] font-medium text-[#18181B]">{t.subject}</h2>
+                    <p className="mt-0.5 text-xs tabular-nums text-[#71717A]">
+                      {formatDate(t.date)}
+                    </p>
+                    {topicList.length > 0 && (
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {topicList.map((topic, idx) => (
+                          <span
+                            key={`${t.id}-topic-${idx}`}
+                            className="rounded-md bg-[#F2F0EA] px-2 py-0.5 text-xs text-[#52525B]"
+                          >
+                            {topic}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(t.id)}
-                  aria-label={`Delete ${t.subject} test`}
-                  className="text-[#71717A] hover:text-[#B91C1C]"
-                >
-                  <Trash2 className="h-4 w-4" strokeWidth={1.5} />
-                </button>
+
+                <div className="flex shrink-0 items-center gap-3">
+                  {countdown && (
+                    <span
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium tabular-nums ${
+                        isSoon
+                          ? "bg-[#EEF3FF] text-[#1D4ED8]"
+                          : "bg-[#F2F0EA] text-[#52525B]"
+                      }`}
+                    >
+                      {countdown}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(t.id)}
+                    aria-label={`Delete ${t.subject} test`}
+                    className="rounded-lg p-1.5 text-[#71717A] opacity-60 transition-colors duration-150 hover:bg-[#F2F0EA] hover:text-[#B91C1C] group-hover:opacity-100"
+                  >
+                    <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                  </button>
+                </div>
               </div>
             );
           })

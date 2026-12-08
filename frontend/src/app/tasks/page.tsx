@@ -3,12 +3,13 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatShortDate } from "@/lib/format";
 import type { TaskItem } from "@/lib/types";
 
-const PRIORITY_STYLES: Record<TaskItem["priority"], string> = {
-  high: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
-  medium: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]",
-  low: "bg-[#F3F2EE] text-[#52525B] border-[#E5E3DC]",
+const PRIORITY_DOT: Record<TaskItem["priority"], string> = {
+  high: "bg-[#B91C1C]",
+  medium: "bg-[#B45309]",
+  low: "bg-[#A1A1AA]",
 };
 
 export default function TasksPage() {
@@ -55,6 +56,7 @@ export default function TasksPage() {
     await load();
   }
 
+  const activeCount = tasks.filter((t) => !t.completed).length;
   const filtered = tasks.filter((t) => {
     if (filter === "active") return !t.completed;
     if (filter === "completed") return t.completed;
@@ -63,22 +65,23 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#18181B]">Tasks</h1>
-          <p className="mt-0.5 text-sm text-[#52525B]">
-            Prioritised study actions synced with the assistant
+          <h1 className="text-2xl font-medium text-[#18181B]">Tasks</h1>
+          <p className="mt-1 text-sm tabular-nums text-[#52525B]">
+            {activeCount} active · {tasks.length - activeCount} completed
           </p>
         </div>
-        <div className="inline-flex rounded-md border border-[#E5E3DC] bg-white p-0.5 text-xs">
+
+        <div className="inline-flex rounded-lg border border-[#E6E3DC] bg-white p-1 text-xs">
           {(["all", "active", "completed"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`rounded px-3 py-1.5 capitalize transition-colors ${
+              className={`rounded-md px-3 py-1.5 capitalize transition-colors duration-150 ${
                 filter === tab
-                  ? "bg-[#EFF6FF] font-medium text-[#1D4ED8]"
+                  ? "bg-[#EEF3FF] font-medium text-[#1D4ED8]"
                   : "text-[#52525B] hover:text-[#18181B]"
               }`}
             >
@@ -88,86 +91,91 @@ export default function TasksPage() {
         </div>
       </div>
 
-      <form
-        onSubmit={handleAdd}
-        className="grid grid-cols-1 gap-3 rounded-lg border border-[#E5E3DC] bg-white p-4 sm:grid-cols-[1fr_130px_150px_110px]"
-      >
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Add a study task"
-          required
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 text-sm text-[#18181B]"
-        />
-        <select
-          value={priority}
-          onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high")}
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 text-xs text-[#18181B]"
+      <div className="overflow-hidden rounded-xl border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <form
+          onSubmit={handleAdd}
+          className="grid grid-cols-1 gap-2.5 border-b border-[#E6E3DC] bg-[#F7F6F2]/60 p-4 sm:grid-cols-[1fr_132px_150px_auto]"
         >
-          <option value="high">High priority</option>
-          <option value="medium">Medium priority</option>
-          <option value="low">Low priority</option>
-        </select>
-        <input
-          type="date"
-          value={dueDate}
-          onChange={(e) => setDueDate(e.target.value)}
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 font-mono text-xs text-[#18181B]"
-        />
-        <button
-          type="submit"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#1D4ED8] px-3 text-xs font-medium text-white hover:bg-[#1E40AF]"
-        >
-          <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
-          Add task
-        </button>
-      </form>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Add a study task..."
+            required
+            className="h-9 rounded-lg border border-[#E6E3DC] bg-white px-3 text-sm text-[#18181B] placeholder:text-[#71717A] focus:border-[#1D4ED8] focus:outline-none"
+          />
+          <select
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high")}
+            className="h-9 rounded-lg border border-[#E6E3DC] bg-white px-2.5 text-xs text-[#18181B]"
+          >
+            <option value="high">High priority</option>
+            <option value="medium">Medium priority</option>
+            <option value="low">Low priority</option>
+          </select>
+          <input
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            className="h-9 rounded-lg border border-[#E6E3DC] bg-white px-2.5 text-xs tabular-nums text-[#18181B]"
+          />
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#18181B] px-3.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#27272A] active:scale-[0.98]"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+            Add
+          </button>
+        </form>
 
-      <div className="divide-y divide-[#E5E3DC] rounded-lg border border-[#E5E3DC] bg-white">
-        {filtered.length === 0 ? (
-          <p className="p-6 text-sm text-[#71717A]">No tasks in this view.</p>
-        ) : (
-          filtered.map((task) => (
-            <div key={task.id} className="flex items-center justify-between gap-3 px-4 py-3">
-              <label className="flex flex-1 cursor-pointer items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={task.completed}
-                  onChange={() => void handleToggle(task)}
-                  className="h-4 w-4 rounded border-[#E5E3DC] accent-[#1D4ED8]"
-                />
-                <span
-                  className={`text-sm ${
-                    task.completed ? "text-[#71717A] line-through" : "text-[#18181B]"
-                  }`}
-                >
-                  {task.title}
-                </span>
-              </label>
-              <div className="flex items-center gap-2.5">
-                {task.due_date && (
-                  <span className="font-mono text-xs text-[#71717A]">{task.due_date}</span>
-                )}
-                <span
-                  className={`rounded border px-2 py-0.5 text-[11px] capitalize ${
-                    PRIORITY_STYLES[task.priority]
-                  }`}
-                >
-                  {task.priority}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(task.id)}
-                  aria-label={`Delete ${task.title}`}
-                  className="text-[#71717A] hover:text-[#B91C1C]"
-                >
-                  <Trash2 className="h-4 w-4" strokeWidth={1.5} />
-                </button>
+        <div className="divide-y divide-[#E6E3DC]">
+          {filtered.length === 0 ? (
+            <p className="p-8 text-sm text-[#71717A]">No tasks in this view.</p>
+          ) : (
+            filtered.map((task) => (
+              <div
+                key={task.id}
+                className="group flex min-h-[52px] items-center justify-between gap-4 px-5 py-3 transition-colors duration-150 hover:bg-[#F7F6F2]/60"
+              >
+                <label className="flex flex-1 cursor-pointer items-center gap-3 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={task.completed}
+                    onChange={() => void handleToggle(task)}
+                    className="h-4 w-4 rounded border-[#D4D0C7] accent-[#1D4ED8]"
+                  />
+                  <span
+                    className={`truncate text-sm ${
+                      task.completed ? "text-[#71717A] line-through" : "text-[#18181B]"
+                    }`}
+                  >
+                    {task.title}
+                  </span>
+                </label>
+
+                <div className="flex shrink-0 items-center gap-4">
+                  {task.due_date && (
+                    <span className="text-xs tabular-nums text-[#71717A]">
+                      {formatShortDate(task.due_date)}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 text-xs capitalize text-[#52525B]">
+                    <span className={`h-1.5 w-1.5 rounded-full ${PRIORITY_DOT[task.priority]}`} />
+                    {task.priority}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(task.id)}
+                    aria-label={`Delete ${task.title}`}
+                    className="rounded-md p-1 text-[#71717A] opacity-50 transition-opacity duration-150 hover:text-[#B91C1C] group-hover:opacity-100"
+                  >
+                    <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
-        )}
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #FAF9F6;
+  --canvas: #F7F6F2;
   --surface: #FFFFFF;
-  --surface-subtle: #F3F2EE;
-  --border: #E5E3DC;
+  --surface-subtle: #F2F0EA;
+  --border: #E6E3DC;
   --ink-primary: #18181B;
   --ink-secondary: #52525B;
   --ink-muted: #71717A;
   --accent: #1D4ED8;
   --accent-hover: #1E40AF;
-  --accent-soft: #EFF6FF;
+  --accent-soft: #EEF3FF;
 }
 
 body {
@@ -18,8 +18,30 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .font-mono {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

@@ -1,12 +1,15 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { daysUntil, formatCountdown, formatDate } from "@/lib/format";
 import type { AssignmentItem } from "@/lib/types";
 
 export default function AssignmentsPage() {
   const [items, setItems] = useState<AssignmentItem[]>([]);
+  const [filter, setFilter] = useState<"all" | "open" | "completed">("all");
+  const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -43,6 +46,7 @@ export default function AssignmentsPage() {
     setSubject("");
     setDueDate("");
     setNotes("");
+    setShowForm(false);
     await load();
   }
 
@@ -59,95 +63,157 @@ export default function AssignmentsPage() {
     await load();
   }
 
+  const openCount = items.filter((a) => a.status !== "completed").length;
+  const filtered = items.filter((a) => {
+    if (filter === "open") return a.status !== "completed";
+    if (filter === "completed") return a.status === "completed";
+    return true;
+  });
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#18181B]">Assignments</h1>
-        <p className="mt-0.5 text-sm text-[#52525B]">
-          Track coursework deadlines, progress status, and syllabus imports
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-medium text-[#18181B]">Assignments</h1>
+          <p className="mt-1 text-sm tabular-nums text-[#52525B]">
+            {openCount} open · {items.length - openCount} completed
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <div className="inline-flex rounded-lg border border-[#E6E3DC] bg-white p-1 text-xs">
+            {(["all", "open", "completed"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setFilter(tab)}
+                className={`rounded-md px-3 py-1.5 capitalize transition-colors duration-150 ${
+                  filter === tab
+                    ? "bg-[#EEF3FF] font-medium text-[#1D4ED8]"
+                    : "text-[#52525B] hover:text-[#18181B]"
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowForm((prev) => !prev)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#18181B] px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#27272A] active:scale-[0.98]"
+          >
+            {showForm ? (
+              <>
+                <X className="h-4 w-4" strokeWidth={1.5} />
+                Cancel
+              </>
+            ) : (
+              <>
+                <Plus className="h-4 w-4" strokeWidth={1.5} />
+                Add assignment
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
-      <form
-        onSubmit={handleAdd}
-        className="grid grid-cols-1 gap-3 rounded-lg border border-[#E5E3DC] bg-white p-4 sm:grid-cols-5"
-      >
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Assignment title"
-          required
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 text-xs text-[#18181B]"
-        />
-        <input
-          type="text"
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          placeholder="Course / subject"
-          required
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 text-xs text-[#18181B]"
-        />
-        <input
-          type="date"
-          value={dueDate}
-          onChange={(e) => setDueDate(e.target.value)}
-          required
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 font-mono text-xs text-[#18181B]"
-        />
-        <input
-          type="text"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder="Notes (optional)"
-          className="h-9 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 text-xs text-[#18181B]"
-        />
-        <button
-          type="submit"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#1D4ED8] px-3 text-xs font-medium text-white hover:bg-[#1E40AF]"
+      {showForm && (
+        <form
+          onSubmit={handleAdd}
+          className="grid grid-cols-1 gap-3 rounded-xl border border-[#E6E3DC] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:grid-cols-5"
         >
-          <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
-          Add assignment
-        </button>
-      </form>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Assignment title"
+            required
+            className="h-10 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-sm text-[#18181B]"
+          />
+          <input
+            type="text"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="Course or subject"
+            required
+            className="h-10 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-sm text-[#18181B]"
+          />
+          <input
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            required
+            className="h-10 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-sm tabular-nums text-[#18181B]"
+          />
+          <input
+            type="text"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Notes (optional)"
+            className="h-10 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-sm text-[#18181B]"
+          />
+          <button
+            type="submit"
+            className="h-10 rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#1E40AF]"
+          >
+            Save
+          </button>
+        </form>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {items.length === 0 ? (
-          <p className="text-sm text-[#71717A]">No assignments recorded.</p>
+        {filtered.length === 0 ? (
+          <div className="rounded-xl border border-[#E6E3DC] bg-white p-8 text-sm text-[#71717A] md:col-span-2">
+            No assignments in this view.
+          </div>
         ) : (
-          items.map((a) => {
+          filtered.map((a) => {
+            const delta = daysUntil(a.due_date, today);
             const overdue = Boolean(today) && a.status !== "completed" && a.due_date < today;
+            const countdown = formatCountdown(delta);
+
             return (
               <div
                 key={a.id}
-                className="flex flex-col justify-between rounded-lg border border-[#E5E3DC] bg-white p-4"
+                className="group flex flex-col justify-between rounded-xl border border-[#E6E3DC] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-150 hover:border-[#D4D0C7]"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="text-xs text-[#71717A]">{a.subject}</div>
-                      <h2 className="mt-0.5 text-sm font-semibold text-[#18181B]">{a.title}</h2>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-[#71717A]">{a.subject}</div>
+                      <h2 className="mt-1 text-[15px] font-medium text-[#18181B]">{a.title}</h2>
                     </div>
                     <button
                       type="button"
                       onClick={() => void handleDelete(a.id)}
                       aria-label={`Delete ${a.title}`}
-                      className="text-[#71717A] hover:text-[#B91C1C]"
+                      className="rounded-lg p-1.5 text-[#71717A] opacity-50 transition-opacity duration-150 hover:bg-[#F2F0EA] hover:text-[#B91C1C] group-hover:opacity-100"
                     >
                       <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                     </button>
                   </div>
-                  {a.notes && <p className="mt-2 text-xs text-[#52525B]">{a.notes}</p>}
+                  {a.notes && (
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#52525B]">{a.notes}</p>
+                  )}
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-[#E5E3DC] pt-3">
-                  <span
-                    className={`font-mono text-xs ${
-                      overdue ? "font-medium text-[#B91C1C]" : "text-[#52525B]"
-                    }`}
-                  >
-                    Due {a.due_date} {overdue ? "(Overdue)" : ""}
-                  </span>
+                <div className="mt-5 flex items-center justify-between border-t border-[#E6E3DC] pt-3.5">
+                  <div className="flex items-center gap-2 text-xs tabular-nums">
+                    <span className={overdue ? "font-medium text-[#B91C1C]" : "text-[#52525B]"}>
+                      Due {formatDate(a.due_date)}
+                    </span>
+                    {countdown && a.status !== "completed" && (
+                      <span
+                        className={`rounded-md px-2 py-0.5 font-medium ${
+                          overdue
+                            ? "bg-[#FEF2F2] text-[#B91C1C]"
+                            : "bg-[#F2F0EA] text-[#52525B]"
+                        }`}
+                      >
+                        {overdue ? "Overdue" : countdown}
+                      </span>
+                    )}
+                  </div>
                   <select
                     aria-label="Assignment status"
                     value={a.status}
@@ -157,7 +223,7 @@ export default function AssignmentsPage() {
                         e.target.value as "pending" | "in_progress" | "completed",
                       )
                     }
-                    className="h-7 rounded border border-[#E5E3DC] bg-[#FAF9F6] px-2 text-xs text-[#18181B]"
+                    className="h-8 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-2.5 text-xs font-medium text-[#18181B]"
                   >
                     <option value="pending">Pending</option>
                     <option value="in_progress">In progress</option>

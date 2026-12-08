@@ -17,15 +17,40 @@ import {
 import { api } from "@/lib/api";
 import type { DashboardSummary } from "@/lib/types";
 
-const NAV_ITEMS = [
+const WORKSPACE_NAV = [
   { href: "/", label: "Assistant", icon: MessageSquare },
   { href: "/schedule", label: "Schedule", icon: Calendar },
   { href: "/tasks", label: "Tasks", icon: CheckSquare },
   { href: "/assignments", label: "Assignments", icon: FileText },
   { href: "/tests", label: "Tests", icon: GraduationCap },
+];
+
+const INTELLIGENCE_NAV = [
   { href: "/knowledge", label: "Knowledge & syllabus", icon: BookOpen },
   { href: "/evals", label: "Evaluations", icon: Activity },
 ];
+
+function BrandMark() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <rect width="24" height="24" rx="6" fill="#18181B" />
+      <path
+        d="M7.5 15.5L12 8.5L16.5 15.5M9.2 13H14.8"
+        stroke="#FFFFFF"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -33,68 +58,93 @@ export function Sidebar() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
 
   useEffect(() => {
+    let active = true;
     api
       .getSummary()
-      .then(setSummary)
-      .catch(() => setSummary(null));
+      .then((data) => {
+        if (active) setSummary(data);
+      })
+      .catch(() => {
+        if (active) setSummary(null);
+      });
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
-  const navContent = (
-    <div className="flex h-full flex-col justify-between p-4">
-      <div>
-        <div className="flex items-center justify-between px-2 pb-5 pt-1">
-          <Link href="/" className="flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1D4ED8] text-xs font-medium text-white">
-              Sy
-            </span>
-            <div>
-              <div className="text-sm font-semibold tracking-tight text-[#18181B]">Synapse</div>
-              <div className="text-xs text-[#71717A]">Academic assistant</div>
-            </div>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            className="rounded-md p-1 text-[#52525B] hover:bg-[#F3F2EE] md:hidden"
-            aria-label="Close navigation"
-          >
-            <X className="h-4 w-4" strokeWidth={1.5} />
-          </button>
-        </div>
-
+  function renderNavGroup(
+    label: string,
+    items: typeof WORKSPACE_NAV,
+    topMargin: string,
+  ) {
+    return (
+      <div className={topMargin}>
+        <div className="mb-2 px-2.5 text-xs font-medium text-[#71717A]">{label}</div>
         <nav className="space-y-1">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          {items.map(({ href, label: itemLabel, icon: Icon }) => {
             const active = pathname === href;
             return (
               <Link
                 key={href}
                 href={href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors ${
+                className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ${
                   active
-                    ? "bg-[#EFF6FF] font-medium text-[#1D4ED8]"
-                    : "text-[#52525B] hover:bg-[#F3F2EE] hover:text-[#18181B]"
+                    ? "bg-[#EEF3FF] font-medium text-[#1D4ED8]"
+                    : "font-normal text-[#52525B] hover:bg-[#F2F0EA] hover:text-[#18181B]"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-                <span className="truncate">{label}</span>
+                <span className="truncate">{itemLabel}</span>
               </Link>
             );
           })}
         </nav>
       </div>
+    );
+  }
 
-      <div className="mt-6 rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] p-3">
-        <div className="flex items-center gap-2 text-xs font-medium text-[#18181B]">
+  const navContent = (
+    <div className="flex h-full flex-col p-4">
+      <div className="flex items-center justify-between px-2 py-1">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5"
+          onClick={() => setMobileOpen(false)}
+        >
+          <BrandMark />
+          <span className="text-base font-semibold text-[#18181B]">Synapse</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(false)}
+          className="rounded-lg p-1.5 text-[#52525B] hover:bg-[#F2F0EA] md:hidden"
+          aria-label="Close navigation"
+        >
+          <X className="h-4 w-4" strokeWidth={1.5} />
+        </button>
+      </div>
+
+      {renderNavGroup("Workspace", WORKSPACE_NAV, "mt-6")}
+      {renderNavGroup("Intelligence", INTELLIGENCE_NAV, "mt-6")}
+
+      <div className="mt-6 border-t border-[#E6E3DC] pt-4 px-2.5">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#52525B]">
           <span
             className={`h-2 w-2 rounded-full ${
               summary?.mode === "live" ? "bg-[#15803D]" : "bg-[#B45309]"
             }`}
           />
-          <span>{summary?.mode === "live" ? "Live Gemini mode" : "Demo mode"}</span>
+          <span>
+            {summary?.mode === "live"
+              ? `Live · ${summary.model}`
+              : "Demo mode"}
+          </span>
         </div>
-        <p className="mt-1 font-mono text-[11px] text-[#71717A] truncate">
-          {summary?.model || "Connecting to API"}
+        <p className="mt-1 text-xs text-[#71717A]">
+          {summary?.mode === "live"
+            ? "Connected to Gemini API"
+            : "Local router & BM25 active"}
         </p>
       </div>
     </div>
@@ -102,17 +152,15 @@ export function Sidebar() {
 
   return (
     <>
-      <header className="flex items-center justify-between border-b border-[#E5E3DC] bg-white px-4 py-3 md:hidden">
+      <header className="flex items-center justify-between border-b border-[#E6E3DC] bg-white px-4 py-3 md:hidden">
         <Link href="/" className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded bg-[#1D4ED8] text-xs font-medium text-white">
-            Sy
-          </span>
-          <span className="text-sm font-semibold text-[#18181B]">Synapse</span>
+          <BrandMark />
+          <span className="text-base font-semibold text-[#18181B]">Synapse</span>
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="rounded-md border border-[#E5E3DC] p-1.5 text-[#52525B]"
+          className="rounded-lg border border-[#E6E3DC] p-1.5 text-[#52525B]"
           aria-label="Open navigation"
         >
           <Menu className="h-4 w-4" strokeWidth={1.5} />
@@ -121,7 +169,7 @@ export function Sidebar() {
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
-          <div className="w-64 border-r border-[#E5E3DC] bg-white">{navContent}</div>
+          <div className="w-64 border-r border-[#E6E3DC] bg-white">{navContent}</div>
           <button
             type="button"
             aria-label="Close backdrop"
@@ -131,8 +179,8 @@ export function Sidebar() {
         </div>
       )}
 
-      <aside className="hidden w-60 shrink-0 border-r border-[#E5E3DC] bg-white md:block">
-        <div className="sticky top-0 h-screen">{navContent}</div>
+      <aside className="hidden w-64 shrink-0 border-r border-[#E6E3DC] bg-white md:block">
+        <div className="sticky top-0 h-screen overflow-y-auto">{navContent}</div>
       </aside>
     </>
   );
