@@ -103,3 +103,45 @@ def test_explicit_live_agent_tool_calling_loop_with_mock_gemini(db_session):
         json.loads(json.dumps(stats.recent_traces[0].tool_calls[0].model_dump()))["tool"]
         == "add_task"
     )
+
+
+def test_demo_natural_language_write_intents(client):
+    ref = date(2026, 12, 8)
+
+    test_call = agent_service.route_demo_intent(
+        "Add me a Physics test tomorrow covering thermodynamics", today=ref
+    )
+    assert test_call[0][0] == "add_test"
+    assert test_call[0][1]["subject"] == "Physics"
+    assert test_call[0][1]["date"] == "2026-12-09"
+    assert test_call[0][1]["topics"] == "thermodynamics"
+
+    exam_call = agent_service.route_demo_intent("add a Biology exam on 20 Dec", today=ref)
+    assert exam_call[0][0] == "add_test"
+    assert exam_call[0][1]["subject"] == "Biology"
+    assert exam_call[0][1]["date"] == "2026-12-20"
+
+    task_call = agent_service.route_demo_intent(
+        "add me a high priority task to study linear algebra", today=ref
+    )
+    assert task_call[0][0] == "add_task"
+    assert task_call[0][1]["priority"] == "high"
+    assert "linear algebra" in task_call[0][1]["title"].lower()
+
+    asn_call = agent_service.route_demo_intent(
+        "add me an assignment Lab 3 for CS324 due next Friday", today=ref
+    )
+    assert asn_call[0][0] == "add_assignment"
+    assert asn_call[0][1]["subject"] == "CS324"
+    assert asn_call[0][1]["due_date"] == "2026-12-11"
+
+    # End-to-end SSE check that natural add_test actually writes to DB
+    resp = client.post(
+        "/api/chat/stream",
+        json={"message": "Add me a Physics test on 20 Dec covering optics"},
+    )
+    assert resp.status_code == 200
+    assert "add_test" in resp.text
+    tests = client.get("/api/tests").json()
+    assert any(t["subject"] == "Physics" and t["topics"] == "optics" for t in tests)
+

@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Calendar, Download, Plus, Trash2, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { Select } from "@/components/Select";
 import { formatShortDate } from "@/lib/format";
 import type { ScheduleItem, StudyPlanResponse } from "@/lib/types";
 
@@ -142,17 +143,14 @@ export default function SchedulePage() {
           onSubmit={handleAdd}
           className="grid grid-cols-1 gap-3 rounded-xl border border-[#E6E3DC] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:grid-cols-6"
         >
-          <select
+          <Select
+            ariaLabel="Day of week"
             value={day}
-            onChange={(e) => setDay(e.target.value)}
-            className="h-10 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-sm text-[#18181B]"
-          >
-            {ALL_DAYS.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
+            onChange={setDay}
+            size="lg"
+            className="w-full"
+            options={ALL_DAYS.map((d) => ({ value: d, label: d }))}
+          />
           <input
             type="time"
             value={startTime}

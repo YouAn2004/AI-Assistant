@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { BookOpen, Check, FileUp, Search, Trash2, Upload } from "lucide-react";
 import { api } from "@/lib/api";
+import { Select } from "@/components/Select";
 import { formatDate } from "@/lib/format";
 import type { DocumentItem, SearchResult, SyllabusCommitResult, SyllabusDraft } from "@/lib/types";
 
@@ -253,15 +254,18 @@ export default function KnowledgePage() {
                 placeholder="Query e.g. Why divide by sqrt(d_k) in attention?"
                 className="h-10 flex-1 min-w-[200px] rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3.5 text-sm text-[#18181B] placeholder:text-[#71717A] focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
               />
-              <select
+              <Select
+                ariaLabel="Retrieval mode"
                 value={mode}
-                onChange={(e) => setMode(e.target.value as "hybrid" | "bm25" | "dense")}
-                className="h-10 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-xs font-medium text-[#18181B]"
-              >
-                <option value="hybrid">Hybrid (RRF)</option>
-                <option value="bm25">BM25 lexical</option>
-                <option value="dense">Dense cosine</option>
-              </select>
+                onChange={(val) => setMode(val as "hybrid" | "bm25" | "dense")}
+                size="lg"
+                className="w-[152px]"
+                options={[
+                  { value: "hybrid", label: "Hybrid (RRF)" },
+                  { value: "bm25", label: "BM25 lexical" },
+                  { value: "dense", label: "Dense cosine" },
+                ]}
+              />
               <button
                 type="submit"
                 disabled={searching}

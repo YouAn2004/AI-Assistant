@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { Select } from "@/components/Select";
 import { daysUntil, formatCountdown, formatDate } from "@/lib/format";
 import type { AssignmentItem } from "@/lib/types";
 
@@ -214,21 +215,24 @@ export default function AssignmentsPage() {
                       </span>
                     )}
                   </div>
-                  <select
-                    aria-label="Assignment status"
+                  <Select
+                    ariaLabel="Assignment status"
                     value={a.status}
-                    onChange={(e) =>
+                    size="sm"
+                    align="right"
+                    className="w-[126px]"
+                    onChange={(val) =>
                       void handleStatusChange(
                         a.id,
-                        e.target.value as "pending" | "in_progress" | "completed",
+                        val as "pending" | "in_progress" | "completed",
                       )
                     }
-                    className="h-8 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-2.5 text-xs font-medium text-[#18181B]"
-                  >
-                    <option value="pending">Pending</option>
-                    <option value="in_progress">In progress</option>
-                    <option value="completed">Completed</option>
-                  </select>
+                    options={[
+                      { value: "pending", label: "Pending" },
+                      { value: "in_progress", label: "In progress" },
+                      { value: "completed", label: "Completed" },
+                    ]}
+                  />
                 </div>
               </div>
             );

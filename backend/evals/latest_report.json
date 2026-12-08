@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-07T15:40:44.395552+00:00",
+  "generated_at": "2026-12-08T14:09:05.772623+00:00",
   "mode": "offline",
   "total_cases": 40,
-  "passed_cases": 38,
-  "overall_pass_rate": 0.95,
+  "passed_cases": 39,
+  "overall_pass_rate": 0.975,
   "metrics": {
-    "tool_routing_accuracy": 0.95,
+    "tool_routing_accuracy": 1.0,
     "rag_recall_at_3": 1.0,
     "rag_mrr_at_5": 1.0,
     "syllabus_extraction_f1": 0.9474,
-    "p50_latency_ms": 0.048,
-    "p95_latency_ms": 0.243
+    "p50_latency_ms": 0.083,
+    "p95_latency_ms": 0.414
   },
   "cases": [
     {
@@ -24,7 +24,7 @@
         "get_schedule"
       ],
       "passed": true,
-      "latency_ms": 0.871
+      "latency_ms": 0.578
     },
     {
       "id": "TR-02",
@@ -34,12 +34,10 @@
         "get_schedule"
       ],
       "predicted": [
-        "get_assignments",
-        "get_tests",
-        "get_tasks"
+        "get_schedule"
       ],
-      "passed": false,
-      "latency_ms": 0.009
+      "passed": true,
+      "latency_ms": 0.01
     },
     {
       "id": "TR-03",
@@ -52,7 +50,7 @@
         "add_task"
       ],
       "passed": true,
-      "latency_ms": 0.107
+      "latency_ms": 1.557
     },
     {
       "id": "TR-04",
@@ -65,7 +63,7 @@
         "add_task"
       ],
       "passed": true,
-      "latency_ms": 0.007
+      "latency_ms": 0.053
     },
     {
       "id": "TR-05",
@@ -78,7 +76,7 @@
         "get_tasks"
       ],
       "passed": true,
-      "latency_ms": 0.007
+      "latency_ms": 0.01
     },
     {
       "id": "TR-06",
@@ -91,7 +89,7 @@
         "get_tasks"
       ],
       "passed": true,
-      "latency_ms": 0.006
+      "latency_ms": 0.007
     },
     {
       "id": "TR-07",
@@ -117,7 +115,7 @@
         "add_assignment"
       ],
       "passed": true,
-      "latency_ms": 0.006
+      "latency_ms": 0.179
     },
     {
       "id": "TR-09",
@@ -130,7 +128,7 @@
         "get_tests"
       ],
       "passed": true,
-      "latency_ms": 0.008
+      "latency_ms": 0.01
     },
     {
       "id": "TR-10",
@@ -143,7 +141,7 @@
         "add_test"
       ],
       "passed": true,
-      "latency_ms": 0.007
+      "latency_ms": 0.198
     },
     {
       "id": "TR-11",
@@ -156,7 +154,7 @@
         "add_schedule_item"
       ],
       "passed": true,
-      "latency_ms": 0.008
+      "latency_ms": 0.014
     },
     {
       "id": "TR-12",
@@ -169,7 +167,7 @@
         "generate_study_plan"
       ],
       "passed": true,
-      "latency_ms": 0.005
+      "latency_ms": 0.006
     },
     {
       "id": "TR-13",
@@ -199,7 +197,7 @@
         "get_tasks"
       ],
       "passed": true,
-      "latency_ms": 0.005
+      "latency_ms": 0.006
     },
     {
       "id": "TR-15",
@@ -216,7 +214,7 @@
         "get_tasks"
       ],
       "passed": true,
-      "latency_ms": 0.004
+      "latency_ms": 0.005
     },
     {
       "id": "TR-16",
@@ -229,7 +227,7 @@
         "search_course_notes"
       ],
       "passed": true,
-      "latency_ms": 0.008
+      "latency_ms": 0.009
     },
     {
       "id": "TR-17",
@@ -268,7 +266,7 @@
         "search_course_notes"
       ],
       "passed": true,
-      "latency_ms": 0.008
+      "latency_ms": 0.007
     },
     {
       "id": "TR-20",
@@ -281,7 +279,7 @@
         "search_course_notes"
       ],
       "passed": true,
-      "latency_ms": 0.007
+      "latency_ms": 0.023
     },
     {
       "id": "RQ-01",
@@ -293,7 +291,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.233
+      "latency_ms": 0.228
     },
     {
       "id": "RQ-02",
@@ -305,7 +303,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.146
+      "latency_ms": 0.113
     },
     {
       "id": "RQ-03",
@@ -319,7 +317,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.139
+      "latency_ms": 0.109
     },
     {
       "id": "RQ-04",
@@ -332,7 +330,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.122
+      "latency_ms": 0.103
     },
     {
       "id": "RQ-05",
@@ -345,7 +343,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.112
+      "latency_ms": 0.102
     },
     {
       "id": "RQ-06",
@@ -358,7 +356,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.11
+      "latency_ms": 0.098
     },
     {
       "id": "RQ-07",
@@ -371,7 +369,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.105
+      "latency_ms": 0.099
     },
     {
       "id": "RQ-08",
@@ -384,7 +382,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.101
+      "latency_ms": 0.098
     },
     {
       "id": "RQ-09",
@@ -396,7 +394,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.1
+      "latency_ms": 0.094
     },
     {
       "id": "RQ-10",
@@ -410,7 +408,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.102
+      "latency_ms": 0.098
     },
     {
       "id": "RQ-11",
@@ -422,7 +420,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.099
+      "latency_ms": 0.097
     },
     {
       "id": "RQ-12",
@@ -448,7 +446,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.099
+      "latency_ms": 0.105
     },
     {
       "id": "RQ-14",
@@ -460,7 +458,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.106
+      "latency_ms": 0.097
     },
     {
       "id": "RQ-15",
@@ -472,7 +470,7 @@
       ],
       "passed": true,
       "mrr": 1.0,
-      "latency_ms": 0.1
+      "latency_ms": 0.104
     },
     {
       "id": "SY-01",
@@ -489,7 +487,7 @@
         "tests": 1
       },
       "passed": true,
-      "latency_ms": 0.434
+      "latency_ms": 0.405
     },
     {
       "id": "SY-02",
@@ -506,7 +504,7 @@
         "tests": 1
       },
       "passed": true,
-      "latency_ms": 0.067
+      "latency_ms": 0.071
     },
     {
       "id": "SY-03",
@@ -523,7 +521,7 @@
         "tests": 2
       },
       "passed": true,
-      "latency_ms": 0.05
+      "latency_ms": 0.051
     },
     {
       "id": "SY-04",
@@ -540,7 +538,7 @@
         "tests": 1
       },
       "passed": false,
-      "latency_ms": 0.041
+      "latency_ms": 0.051
     },
     {
       "id": "SY-05",
@@ -557,7 +555,7 @@
         "tests": 1
       },
       "passed": true,
-      "latency_ms": 0.045
+      "latency_ms": 0.049
     }
   ]
 }

@@ -42,11 +42,11 @@ flowchart LR
 
 | Metric | Score |
 | :--- | :---: |
-| Tool Routing Accuracy (20 cases) | 95.0% |
+| Tool Routing Accuracy (20 cases) | 100.0% |
 | RAG Recall@3 (15 queries) | 100.0% |
 | RAG MRR@5 (15 queries) | 1.000 |
 | Syllabus Extraction F1 (5 cases) | 94.7% |
-| Overall Pass Rate | 38 / 40 (95.0%) |
+| Overall Pass Rate | 39 / 40 (97.5%) |
 
 ## Quick Start
 

@@ -20,6 +20,7 @@ import type {
   ToolCallTrace,
 } from "@/lib/types";
 import { MessageContent } from "./MessageContent";
+import { Select } from "./Select";
 import { TraceInspector } from "./TraceInspector";
 
 const QUICK_PROMPTS = [
@@ -189,22 +190,22 @@ export function ChatWorkspace() {
 
           <div className="flex items-center gap-2">
             {sessions.length > 0 && (
-              <select
-                aria-label="Conversation history"
+              <Select
+                ariaLabel="Conversation history"
                 value={activeSessionId || ""}
-                onChange={(e) => {
-                  if (e.target.value) void loadSession(e.target.value);
+                onChange={(val) => {
+                  if (val) void loadSession(val);
                   else handleNewChat();
                 }}
-                className="h-9 w-[200px] truncate rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 text-xs text-[#18181B] transition-colors duration-150 hover:border-[#D4D0C7]"
-              >
-                <option value="">New conversation</option>
-                {sessions.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.title.length > 36 ? `${s.title.slice(0, 36)}...` : s.title}
-                  </option>
-                ))}
-              </select>
+                className="w-[210px]"
+                options={[
+                  { value: "", label: "New conversation" },
+                  ...sessions.map((s) => ({
+                    value: s.id,
+                    label: s.title,
+                  })),
+                ]}
+              />
             )}
             <button
               type="button"

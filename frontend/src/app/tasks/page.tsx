@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { Select } from "@/components/Select";
 import { formatShortDate } from "@/lib/format";
 import type { TaskItem } from "@/lib/types";
 
@@ -91,10 +92,10 @@ export default function TasksPage() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="rounded-xl border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <form
           onSubmit={handleAdd}
-          className="grid grid-cols-1 gap-2.5 border-b border-[#E6E3DC] bg-[#F7F6F2]/60 p-4 sm:grid-cols-[1fr_132px_150px_auto]"
+          className="grid grid-cols-1 gap-2.5 rounded-t-xl border-b border-[#E6E3DC] bg-[#F7F6F2]/60 p-4 sm:grid-cols-[1fr_144px_150px_auto]"
         >
           <input
             type="text"
@@ -104,15 +105,17 @@ export default function TasksPage() {
             required
             className="h-9 rounded-lg border border-[#E6E3DC] bg-white px-3 text-sm text-[#18181B] placeholder:text-[#71717A] focus:border-[#1D4ED8] focus:outline-none"
           />
-          <select
+          <Select
+            ariaLabel="Task priority"
             value={priority}
-            onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high")}
-            className="h-9 rounded-lg border border-[#E6E3DC] bg-white px-2.5 text-xs text-[#18181B]"
-          >
-            <option value="high">High priority</option>
-            <option value="medium">Medium priority</option>
-            <option value="low">Low priority</option>
-          </select>
+            onChange={(val) => setPriority(val as "low" | "medium" | "high")}
+            className="w-full"
+            options={[
+              { value: "high", label: "High priority" },
+              { value: "medium", label: "Medium priority" },
+              { value: "low", label: "Low priority" },
+            ]}
+          />
           <input
             type="date"
             value={dueDate}

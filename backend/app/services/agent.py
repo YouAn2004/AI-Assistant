@@ -2,7 +2,7 @@ import json
 import re
 import time
 from collections.abc import Generator
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from google import genai
@@ -34,89 +34,248 @@ def build_system_instruction(today: date | None = None) -> str:
     )
 
 
-def route_demo_intent(message: str) -> list[tuple[str, dict[str, Any]]]:
+_MONTH_MAP = {
+    "jan": 1,
+    "feb": 2,
+    "mar": 3,
+    "apr": 4,
+    "may": 5,
+    "jun": 6,
+    "jul": 7,
+    "aug": 8,
+    "sep": 9,
+    "oct": 10,
+    "nov": 11,
+    "dec": 12,
+}
+_MONTH_NAMES = (
+    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
+    r"jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?"
+)
+_WEEKDAY_NAMES = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
+_WRITE_VERB_RE = re.compile(
+    r"\b(?:add|create|schedule|book|set|record|put|remind\s+me)\b",
+    re.IGNORECASE,
+)
+
+
+def _parse_natural_date(text: str, today: date | None = None) -> tuple[str | None, str]:
+    ref = today or date.today()
+
+    # 1. ISO YYYY-MM-DD
+    m = re.search(r"\b(?:on|by|due(?:\s+on)?|for)?\s*(20\d{2}-\d{2}-\d{2})\b", text, re.IGNORECASE)
+    if m:
+        try:
+            iso = date.fromisoformat(m.group(1)).isoformat()
+            cleaned = (text[: m.start()] + " " + text[m.end() :]).strip()
+            return iso, cleaned
+        except ValueError:
+            pass
+
+    # 2. DD Mon [YYYY] (e.g. "15 Dec", "15 December 2026")
+    m = re.search(
+        rf"\b(?:on|by|due(?:\s+on)?)?\s*(\d{{1,2}})\s+({_MONTH_NAMES})(?:,?\s*(20\d{{2}}))?\b",
+        text,
+        re.IGNORECASE,
+    )
+    if m:
+        day_num = int(m.group(1))
+        month_num = _MONTH_MAP[m.group(2)[:3].lower()]
+        year_num = int(m.group(3)) if m.group(3) else ref.year
+        try:
+            candidate = date(year_num, month_num, day_num)
+            if not m.group(3) and candidate < ref - timedelta(days=30):
+                candidate = date(year_num + 1, month_num, day_num)
+            cleaned = (text[: m.start()] + " " + text[m.end() :]).strip()
+            return candidate.isoformat(), cleaned
+        except ValueError:
+            pass
+
+    # 3. Mon DD[, YYYY] (e.g. "Dec 15", "December 15, 2026")
+    m = re.search(
+        rf"\b(?:on|by|due(?:\s+on)?)?\s*({_MONTH_NAMES})\s+(\d{{1,2}})(?:,?\s*(20\d{{2}}))?\b",
+        text,
+        re.IGNORECASE,
+    )
+    if m:
+        month_num = _MONTH_MAP[m.group(1)[:3].lower()]
+        day_num = int(m.group(2))
+        year_num = int(m.group(3)) if m.group(3) else ref.year
+        try:
+            candidate = date(year_num, month_num, day_num)
+            if not m.group(3) and candidate < ref - timedelta(days=30):
+                candidate = date(year_num + 1, month_num, day_num)
+            cleaned = (text[: m.start()] + " " + text[m.end() :]).strip()
+            return candidate.isoformat(), cleaned
+        except ValueError:
+            pass
+
+    # 4. Relative keywords: tomorrow, today, next week
+    m = re.search(
+        r"\b(?:on|by|due(?:\s+on)?)?\s*(tomorrow|today|next\s+week)\b",
+        text,
+        re.IGNORECASE,
+    )
+    if m:
+        kw = re.sub(r"\s+", " ", m.group(1).lower())
+        delta = 1 if kw == "tomorrow" else (7 if kw == "next week" else 0)
+        cleaned = (text[: m.start()] + " " + text[m.end() :]).strip()
+        return (ref + timedelta(days=delta)).isoformat(), cleaned
+
+    # 5. Relative weekday: [this|next] Monday..Sunday
+    m = re.search(
+        rf"\b(?:on|by|due(?:\s+on)?)?\s*(?:(this|next)\s+)?({_WEEKDAY_NAMES})\b",
+        text,
+        re.IGNORECASE,
+    )
+    if m:
+        target_name = m.group(2).capitalize()
+        target_idx = WEEKDAYS.index(target_name)
+        delta = (target_idx - ref.weekday()) % 7
+        if delta == 0:
+            delta = 7
+        cleaned = (text[: m.start()] + " " + text[m.end() :]).strip()
+        return (ref + timedelta(days=delta)).isoformat(), cleaned
+
+    return None, text
+
+
+def _clean_entity_phrase(text: str, extra_words: str = "") -> str:
+    cleaned = re.sub(
+        r"^(?:please\s+|can\s+you\s+|could\s+you\s+)?(?:add|create|schedule|book|set|record|put|remind\s+me)\b",
+        "",
+        text.strip(),
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"\b(?:me|for\s+me|a|an|new|my|please)\b", " ", cleaned, flags=re.IGNORECASE)
+    if extra_words:
+        cleaned = re.sub(rf"\b(?:{extra_words})\b", " ", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^\s*(?:for|in|on|to|of|about|due)\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b(?:for|in|on|due)\s*$", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" :,-'\"")
+    return cleaned
+
+
+def route_demo_intent(message: str, today: date | None = None) -> list[tuple[str, dict[str, Any]]]:
     """Deterministic intent router used in Demo Mode (when GEMINI_API_KEY is unset) and offline evals."""
+    ref = today or date.today()
     text = message.strip()
     lower = text.lower()
+    is_write = bool(_WRITE_VERB_RE.search(text))
 
-    # Add task
-    m_task = re.match(
-        r"^(?:please\s+)?add\s+(?:a\s+)?(?:task|todo|to-do)\s*[:|-]?\s*(.+)$", text, re.IGNORECASE
-    )
-    if m_task:
-        title = m_task.group(1).strip()
-        priority = "high" if "high priority" in lower or "urgent" in lower else "medium"
-        title = re.sub(
-            r"\b(with\s+)?(high|low|medium)\s+priority\b", "", title, flags=re.IGNORECASE
-        ).strip(" ,.-")
-        return [("add_task", {"title": title or text, "priority": priority})]
-
-    # Add assignment
-    m_asn = re.search(
-        r"add\s+(?:an?\s+)?assignment\s+(.+?)\s+(?:for|in)\s+(.+?)\s+(?:due(?:\s+on)?)\s+(\d{4}-\d{2}-\d{2})",
-        text,
-        re.IGNORECASE,
-    )
-    if m_asn:
-        return [
-            (
-                "add_assignment",
-                {
-                    "title": m_asn.group(1).strip(" '\""),
-                    "subject": m_asn.group(2).strip(" '\""),
-                    "due_date": m_asn.group(3),
-                },
-            )
-        ]
-
-    # Add test
-    m_test = re.search(
-        r"add\s+(?:an?\s+)?(?:test|exam|midterm)\s+(?:for|in)\s+(.+?)\s+on\s+(\d{4}-\d{2}-\d{2})(?:\s+(?:covering|topics?)\s*[:|-]?\s*(.+))?$",
-        text,
-        re.IGNORECASE,
-    )
-    if m_test:
-        return [
-            (
-                "add_test",
-                {
-                    "subject": m_test.group(1).strip(" '\""),
-                    "date": m_test.group(2),
-                    "topics": (m_test.group(3) or "").strip(),
-                },
-            )
-        ]
-
-    # Add class to schedule
-    m_cls = re.search(
-        r"add\s+(?:a\s+)?class\s+(.+?)\s+on\s+(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(?:at\s+)?(\d{2}:\d{2})(?:\s+in\s+(.+))?$",
-        text,
-        re.IGNORECASE,
-    )
-    if m_cls:
-        return [
-            (
-                "add_schedule_item",
-                {
-                    "subject": m_cls.group(1).strip(" '\""),
-                    "day": m_cls.group(2).capitalize(),
-                    "start_time": m_cls.group(3),
-                    "room": (m_cls.group(4) or "").strip(),
-                },
-            )
-        ]
-
-    # Study plan
+    # Study plan (check before generic schedule/test write verbs)
     if any(k in lower for k in ("study plan", "plan my study", "revision plan", "study schedule")):
         return [("generate_study_plan", {"days_ahead": 7, "daily_hours": 2.0})]
 
-    # Multi-step overview ("what do I have coming up", "summary", "this week")
-    if any(k in lower for k in ("coming up", "this week", "overview", "summary", "deadlines")):
-        return [("get_assignments", {}), ("get_tests", {}), ("get_tasks", {})]
+    # --- Write Intents ---
+    if is_write:
+        # 1. Add class to schedule
+        m_cls = re.search(
+            rf"(?:class|lecture|lab|tutorial)\s+(.+?)\s+(?:on\s+)?({_WEEKDAY_NAMES})\s+(?:at\s+)?(\d{{1,2}}:\d{{2}})(?:\s+(?:in|at|room)\s+(.+))?$",
+            text,
+            re.IGNORECASE,
+        )
+        if m_cls:
+            hour, minute = m_cls.group(3).split(":")
+            return [
+                (
+                    "add_schedule_item",
+                    {
+                        "subject": m_cls.group(1).strip(" '\""),
+                        "day": m_cls.group(2).capitalize(),
+                        "start_time": f"{int(hour):02d}:{minute}",
+                        "room": (m_cls.group(4) or "").strip(),
+                    },
+                )
+            ]
 
-    # Schedule query
+        # 2. Add test / exam / midterm / quiz
+        if re.search(r"\b(?:test|exam|midterm|quiz)\b", lower):
+            topics = ""
+            body = text
+            m_topics = re.search(
+                r"\b(?:covering|topics?|about)\s*[:|-]?\s*(.+)$",
+                body,
+                re.IGNORECASE,
+            )
+            if m_topics:
+                topics = m_topics.group(1).strip(" .")
+                body = body[: m_topics.start()].strip()
+
+            parsed_date, remainder = _parse_natural_date(body, today=ref)
+            target_date = parsed_date or (ref + timedelta(days=7)).isoformat()
+            subject = _clean_entity_phrase(remainder, extra_words="test|exam|midterm|quiz")
+            return [
+                (
+                    "add_test",
+                    {
+                        "subject": subject or "General Test",
+                        "date": target_date,
+                        "topics": topics,
+                    },
+                )
+            ]
+
+        # 3. Add assignment / homework / coursework
+        if re.search(r"\b(?:assignment|homework|coursework)\b", lower):
+            parsed_date, remainder = _parse_natural_date(text, today=ref)
+            target_date = parsed_date or (ref + timedelta(days=7)).isoformat()
+            m_for = re.search(
+                r"(?:assignment|homework|coursework)\s*[:|-]?\s*(.+?)\s+(?:for|in)\s+(.+)$",
+                remainder,
+                re.IGNORECASE,
+            )
+            if m_for:
+                title = m_for.group(1).strip(" :'\"-")
+                subject = _clean_entity_phrase(m_for.group(2))
+            else:
+                cleaned = _clean_entity_phrase(
+                    remainder, extra_words="assignment|homework|coursework"
+                )
+                title = cleaned or "New Assignment"
+                subject = "General"
+            return [
+                (
+                    "add_assignment",
+                    {
+                        "title": title or "New Assignment",
+                        "subject": subject or "General",
+                        "due_date": target_date,
+                    },
+                )
+            ]
+
+        # 4. Add task / todo / remind me to ...
+        if re.search(r"\b(?:task|todo|to-do|to do)\b", lower) or re.match(
+            r"^(?:please\s+)?remind\s+me\s+to\s+", lower
+        ):
+            priority = (
+                "high"
+                if ("high priority" in lower or "urgent" in lower)
+                else ("low" if "low priority" in lower else "medium")
+            )
+            cleaned = re.sub(
+                r"\b(?:with\s+)?(?:high|low|medium)\s+priority\b",
+                "",
+                text,
+                flags=re.IGNORECASE,
+            )
+            cleaned = re.sub(r"\burgent\b", "", cleaned, flags=re.IGNORECASE)
+            parsed_date, remainder = _parse_natural_date(cleaned, today=ref)
+            title = _clean_entity_phrase(remainder, extra_words="task|todo|to-do|to do")
+            args: dict[str, Any] = {"title": title or text, "priority": priority}
+            if parsed_date:
+                args["due_date"] = parsed_date
+            return [("add_task", args)]
+
+    # --- Read Intents ---
+    # Explicit schedule/lectures query (checked before generic "this week")
     if any(k in lower for k in ("schedule", "timetable", "classes", "lectures")):
         return [("get_schedule", {})]
+
+    # Multi-step overview ("what do I have coming up", "summary", "this week", "deadlines")
+    if any(k in lower for k in ("coming up", "this week", "overview", "summary", "deadlines")):
+        return [("get_assignments", {}), ("get_tests", {}), ("get_tasks", {})]
 
     # Tasks query
     if any(k in lower for k in ("task", "todo", "to-do", "to do")):
